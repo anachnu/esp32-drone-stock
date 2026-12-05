@@ -54,3 +54,49 @@ esptool --chip esp32 --port /dev/cu.usbserial-XXXX --baud 115200 \
 
 Shipped as the Diymore "ESP32 Drone Kit (Ready to Use)": X-frame with four
 coreless motors, 6 spare propellers, USB charger cable, batteries not included.
+
+## Serial console (found during live probing)
+
+The **same console runs over the USB UART** — connect at **115200** and just
+type. It exposes more than the web UI shows:
+
+```
+help                       p / p <name> / p <name> <value>     preset*
+ap <ssid> <password>       sta <ssid> <password>               wifi
+raw | stab | acro | auto   arm / disarm                        ps | psq | imu
+time | mot | sys           log [dump]                          reboot | reset
+cr (RC calib)              ca (gyro/acc calib)                 mfr/mfl/mrr/mrl **
+```
+\* `preset` **resets** the parameter store (重置参数存储) — it does not save.
+\** full-speed motor spin test — props off, always.
+
+## Full factory parameter dump (`p`)
+
+Flight controller parameters found on this unit (M5-style naming):
+
+```
+CTL: R/P/Y rate PIDs (0.06/0.2/0.002 …), angle P=7/7/3, rate max 6.28 rad/s,
+     tilt max 0.52, FLT_MODE_0..2 = 2
+IMU: MPU-6500; rotation yaw -1.5708, acc/gyro bias fields, EST_ACC_WEIGHT 0.003
+MOT: pins FL=14 FR=15 RL=12 RR=13, PWM 78125 Hz / 10-bit, thr min 0.1 max 1.0
+RC:  RX_PIN 16, 8 channels (zero/max), mode ch
+WIFI_MODE = 1 (AP), MAVLink ports 14550/14550, MAV_SYS_ID 1, slow/fast rates 2/10
+SF:  RC loss 1 s → descend 10 s (failsafe = slow autorotation-style descent)
+```
+
+## Why the SSID can't be renamed on stock firmware (attempted 2026-12-05)
+
+The AP credentials live in a **proprietary, sanity-checked config blob**
+(0xb000-0xc000: `ap.ssid` / `ap.passwd` records + the WiFi driver's own
+`ap.pmk_info` cluster). Empirically:
+
+- `ap <ssid> <pass>` only sets **RAM** — "reboot to apply" reverts on reboot
+- `preset` **resets** the store (wipe, not save)
+- any byte-edit of the store → sanity check fails → boot falls back to the
+  ESP-IDF default SSID (`ESP_XXXXXX`)
+- brute-force over crc32 / additive / xor families found **no** reproducible
+  check formula → proprietary hash, or structural validation in
+  `config_parse_string` / `config_sanity_check`
+
+The device was restored to a byte-exact stock state after the attempt.
+Renaming needs the vendor's config client (none exists) or a custom build.
