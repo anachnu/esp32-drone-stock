@@ -13,7 +13,7 @@ modification — the safe restore point for this device.
 | Chip | **ESP32-D0WDQ6 rev v1.1** — classic dual-core LX6 @ 240 MHz |
 | Module | ESP32-WROOM-32, 40 MHz crystal, FCC ID `2AC7Z-ESPWROOM32` |
 | Flash | **4 MB** GigaDevice GD25Q32 (5E:4016) |
-| MAC | `08:b6:1f:9b:e6:f0` |
+| 
 | Board | DevKit-core on X-frame: USB-C + CH340 bridge, BOOT/EN buttons, brushed-motor + LED JST arms, PWR buck section, **no IMU/baro** |
 
 ![Powered on](docs/powered-on.jpg)
